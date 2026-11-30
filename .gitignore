@@ -1,0 +1,8 @@
+.DS_Store
+.worktrees/
+
+# Personal layer (local-only, never pushed to team remote)
+personal/
+*.local.md
+.claude/settings.local.json
+.gemini/
