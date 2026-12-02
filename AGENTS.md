@@ -20,5 +20,5 @@ Central launchpad for AI coding agents across sibling repositories (`../<repo>`)
 
 ## Context Pointers
 
-- **Architecture decisions**: Before changing Home Repo structure or cross-repo conventions, read `docs/adr/0001-home-repo-pattern.md`.
-- **Personal overrides**: When `personal/AGENTS.local.md` exists, apply its preferences; when working on personal, interview, or side projects outside the list above, read `personal/repos.md`.
+- **Architecture decisions**: Before changing Home Repo structure or agent delegation conventions, read `docs/adr/0001-home-repo-pattern.md` and `docs/adr/0002-hybrid-agent-delegation.md`.
+- **Personal projects**: When working on personal, interview, or side projects outside the list above and `personal/repos.md` exists, read `personal/repos.md`.
