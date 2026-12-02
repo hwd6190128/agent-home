@@ -16,4 +16,4 @@ Engineers using multi-agent setups (such as OpenCode + `omo-slim` alongside Clau
 ## Consequences
 
 - **Opt-in per engineer**: Because not every engineer uses Herdr or dual subscriptions, the hybrid routing gates live in gitignored `personal/AGENTS.local.md` (bootstrapped automatically via the `/onboard` skill in `.agents/skills/onboard/SKILL.md`), while `opencode.json` safely globs `personal/*.local.md` in version control.
-- **Loop prevention**: Child workers receiving `<hc from=...>` prompts are explicitly instructed not to spawn further subagents or `hc` children, reporting back via `hc send`.
+- **Loop prevention & Adversarial Senior Review Gate (`hc-review-loop`)**: Child workers receiving `<hc from=...>` prompts never spawn nested agents. Every code/test change — whether authored in-process (`@fixer` / direct) or by an `hc` `coder-<slug>` worker — passes through `.agents/skills/hc-review-loop/SKILL.md`, which spawns a separate, fresh-context read-only `hc` Reviewer (`rev-<slug>`), exchanges critiques and technical rebuttals via `/tmp/hc-review-*.md` files (capped at 4 rounds), and requires `VERDICT: LGTM` before teardown and completion.

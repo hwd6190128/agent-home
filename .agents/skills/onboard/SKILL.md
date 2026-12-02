@@ -44,22 +44,30 @@ Stop and wait for user confirmation before proceeding to Phase 3.
      description: Persistent terminal and cross-agent orchestration via herdr-core (hc). Use when $HC_TERMINAL_ID is set and delegating multi-repo or feature-scale implementation to background agents (e.g. claude), replying to <hc from=...> parent tasks via hc send, or running slow builds/tests/servers without blocking.
      ---
      ```
+   - Symlink `agent-home/.agents/skills/hc-review-loop` into `~/.agents/skills/hc-review-loop` so the adversarial review skill is also available globally outside `agent-home`.
    - Symlink any unlinked directories from `~/.agents/skills/<name>` into `~/.claude/skills/<name>` (preserving any existing files like `.skillshare-manifest.json`).
 2. **Write `personal/repos.md`** (if extra local repos exist) using `- **<name>** (<stack>): ../<name> — <summary> (<remote>)`.
 3. **Write `personal/AGENTS.local.md`**:
    - Include reply language preference and conditional pointer to `personal/repos.md`.
-   - If Hybrid Delegation Mode is enabled, include this exact battle-tested routing block (adjusting worker CLI name only if the user chose another):
+   - If Hybrid Delegation Mode is enabled, include this exact battle-tested routing + mandatory review gate block (adjusting worker CLI name only if the user chose another):
      ```markdown
      ## Lane Owner & Delegation Routing (`omo-slim` vs `hc` + `claude`)
 
      - **Child worker mode**: When a prompt arrives wrapped in `<hc from=...>`, execute the assigned scope directly without spawning subagents or `hc` children, and report completion or blockers via `hc send` (load the `hc` skill).
      - **Read-only & small edits (`omo-slim`)**:
        - Use `@explorer` / `@oracle` for codebase discovery, cross-repo research, and architecture analysis.
-       - Edit directly or use `@fixer` **only** for single-repo changes touching **≤ 2 files** without adding new test files.
+       - Edit directly or use `@fixer` **only** for single-repo changes touching **≤ 2 files** without adding new test files (still subject to the **Mandatory `hc-review-loop` Gate** below when source code/config/tests change!).
      - **Multi-repo or feature-scale implementation (`hc` + `claude` replaces `@fixer`)**:
        Whenever a task either **(a) modifies ≥ 2 repositories** OR **(b) creates/modifies ≥ 3 files including tests**:
-       1. **In your Plan / Lanes table**: Set each implementation lane's `Owner` to **`hc (claude)`** (instead of `@fixer`), scoped to an isolated worktree `../.worktrees/<feature>/<repo>`, and keep final parity/`git diff` review owned by **you (Architect & Reviewer)**.
-       2. **On execution (`go`)**: Load the `hc` skill, verify `$HC_TERMINAL_ID` (`echo "${HC_TERMINAL_ID:-}"`), create each `git worktree`, and launch one background worker per lane via `hc run --bg --name <lane> --cwd <worktree> claude "<task + report with hc send $HC_TERMINAL_ID>"`. Wait with `hc wait --children`, review `git diff` yourself, send fixes via `hc send` if needed, then clean up with `hc kill` and `hc rm` (fall back to `@fixer` only if `$HC_TERMINAL_ID` is empty).
+       1. **In your Plan / Lanes table**: Set each implementation lane's `Owner` to **`hc (claude)`** (`coder-<slug>`, instead of `@fixer`), scoped to an isolated worktree `../.worktrees/<feature>/<repo>`, followed by an independent **`hc (claude-reviewer)`** lane (`rev-<slug>`) via `hc-review-loop`.
+       2. **On execution (`go`)**: Load `hc` and `hc-review-loop`, verify `$HC_TERMINAL_ID`, create each `git worktree`, and launch one background `coder-<slug>` per repo via `hc run --bg` (fall back to `@fixer` only if `$HC_TERMINAL_ID` is empty).
+
+     ## Mandatory Adversarial Review Gate (`hc-review-loop` -> `VERDICT: LGTM`)
+
+     Whenever **any** source code, script, build/config logic, or test file is added or modified — **regardless of whether edited by you directly, by `@fixer`, or by an `hc` `coder-<slug>` worker** (pure `.md` prose edits excluded):
+
+     1. **Completion criterion**: The task is **NOT complete** until you load and run the **`hc-review-loop`** skill, spawning a separate, fresh-context read-only `hc` Senior Reviewer (`rev-<slug>`) in the target repo/worktree.
+     2. **Debate & fix loop**: Drive `Coder <-> Reviewer` rounds (fixing valid `[BLOCKER]` bugs/blind spots or rebutting false positives with concrete code/spec evidence, up to 4 rounds) until `rev-<slug>` explicitly returns **`VERDICT: LGTM`**, then clean up `hc` sessions (`hc kill` / `hc rm`). Always include this `hc-review-loop` LGTM gate in your execution plan.
      ```
 4. **Create `CLAUDE.local.md` symlink**: `ln -sf personal/AGENTS.local.md CLAUDE.local.md`.
 5. **Verify clean Git state & report**:

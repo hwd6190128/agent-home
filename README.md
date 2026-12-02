@@ -35,7 +35,8 @@ Agent 會自動完成三階段引導（修改任何檔案前都會先列清單�
 1. **自動盤點**：比對你本機 `../` 已有哪些團隊專案、額外有哪些私人專案，並檢查 `~/.agents/skills`、`~/.claude/skills` 與 `hc`（Herdr Core）安裝狀態。
 2. **選配混合派工（Hybrid Delegation）**：若你有使用 **Herdr + OpenCode (`omo-slim`) + Claude Code**，會自動幫你匯出 `hc` skill 並設定量化分流門檻：
    - **查資料 / 單一專案 ≤ 2 檔小改動** ➔ 走極速的內建 subagents（`@explorer` / `@oracle` / `@fixer`）。
-   - **跨 ≥ 2 個 Repo 修改 / ≥ 3 檔＋測試閉環** ➔ 主 Agent 擔任 Architect & Reviewer，自動開 `git worktree` 並透過 `hc run --bg` 派外部 `claude` 窗格平行實作、回報與審查。
+   - **跨 ≥ 2 個 Repo 修改 / ≥ 3 檔＋測試閉環** ➔ 主 Agent 擔任協調者，自動開 `git worktree` 並透過 `hc run --bg` 派外部 `claude` 窗格平行實作。
+   - **強制對抗式審查門檻（`hc-review-loop`）**：不論是內建 subagent 還是外部 `hc` worker 寫完 code，都會自動啟動一個獨立、唯讀、乾淨上下文的資深 `hc` Reviewer 抓 bug 與盲點，與寫 code 的 Agent 來回討論與修正，直到拿到 `VERDICT: LGTM` 才算完工並自動清理窗格。
 3. **驗證與重啟提示**：確認 `git status` 乾淨無個人檔殘留，重開一次 Agent Session 即可開始使用！
 
 ---
