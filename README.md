@@ -2,9 +2,10 @@
 
 團隊共用的 **AI Coding Agent 指揮中心**（相容 **OpenCode**、**Claude Code**、**Antigravity**，並支援 **Herdr (`hc`) + `omo-slim` 混合雙層派工**）。
 
-### 架構決策紀錄（ADR）
+### 架構決策紀錄（ADR）與獨立外掛包
 - [ADR 0001：採用 Home Repo Pattern 與漸進式揭露](docs/adr/0001-home-repo-pattern.md)
 - [ADR 0002：混合派工架構（內建 Subagents + `herdr-core` 跨終端機平行 Worker）](docs/adr/0002-hybrid-agent-delegation.md)
+- [**獨立外掛藍圖（給「已經有自己 Home Repo」的同事）**：`docs/addon-hybrid-review.md`](docs/addon-hybrid-review.md) — 把這個單一 `.md` 檔直接丟給現有 Home Repo 裡的 AI Agent，即可無損掛上雙層派工與 `hc-review-loop` 對抗式審查！
 
 ---
 

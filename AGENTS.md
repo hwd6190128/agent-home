@@ -6,7 +6,6 @@ Central launchpad for AI coding agents across sibling repositories (`../<repo>`)
 
 1. **Locate or clone**: Resolve target repositories from the index below. Clone missing repos into `../<repo>` from their remote URL.
 2. **Isolate multi-repo or parallel work**: Create feature branches via `git worktree add ../.worktrees/<feature>/<repo> -b <branch>` inside each target repo rather than editing main branches directly.
-3. **Respect local repo truth**: Check the target repo's own `README.md`, `AGENTS.md`, and build configs (`package.json`, `go.mod`, `build.gradle`) for build and test commands.
 
 ## Team Repositories
 
